@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createScratchDir, isCreatedScratchDir, verifyCreatedScratchDir } from '../scripts/scratch-dir.mjs';
 import { parseTapSummary, suiteCountProblems } from '../scripts/verify-test-counts.mjs';
+import { resolveChromePath } from '../scripts/chrome-path.mjs';
 
 const REAL_TMP = realpathSync(os.tmpdir());
 
@@ -261,6 +262,20 @@ test('injected TAP summary lines cannot hide a skipped test', () => {
 
 test('demo ffprobe frame-rate reporting never evaluates stream-controlled text', () => {
   const source = readFileSync(path.join(import.meta.dirname, '..', 'scripts', 'record-demo.mjs'), 'utf8');
+  const pkg = JSON.parse(readFileSync(path.join(import.meta.dirname, '..', 'package.json'), 'utf8'));
+  assert.equal(pkg.scripts.test, 'node --test test/*.test.js');
   assert.equal(/\beval\s*\(/.test(source), false);
   assert.match(source, /function frameRateNumber\(value\)/);
+  assert.match(source, /resolveChromePath\(\)/);
+  assert.equal(source.includes("const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'"), false);
+
+  const fixture = scratchFixture();
+  try {
+    const browser = path.join(fixture.allowedRoot, 'headless_shell');
+    writeFileSync(browser, '#!/bin/sh\n', { mode: 0o755 });
+    assert.equal(resolveChromePath({ WW_CHROME_PATH: browser, PATH: '' }), browser);
+    assert.throws(() => resolveChromePath({ WW_CHROME_PATH: path.join(fixture.allowedRoot, 'missing'), PATH: '' }), /not runnable/);
+  } finally {
+    removeFixture(fixture.container);
+  }
 });

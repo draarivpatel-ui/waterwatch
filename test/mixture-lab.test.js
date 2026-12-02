@@ -278,6 +278,22 @@ for (const [scenario, filterIndex] of [['carbon', 0], ['ro', 1]]) {
   });
 }
 
+test('filter hazard indexes use treatment-modeled concentrations', () => {
+  const sample = base({ pfoa: '8', pfos: '6' });
+  const direct = screenSample(sample);
+  for (const [scenario, filterIndex] of [['carbon', 0], ['ro', 1]]) {
+    const matrix = scenarioMatrix(sample, scenario);
+    const engine = compareTreatment(sample, SCENARIO_PARAMS.cost).filters[filterIndex];
+    const expected = direct.mixture.terms.reduce((sum, term) => {
+      if (term.quotient === null) return sum;
+      if (!Object.hasOwn(engine.removal, term.id)) return sum + Number(term.quotient);
+      return sum + Number(engine.values[term.id]) / Number(term.denominator);
+    }, 0);
+    assert.equal(matrix.hazardIndex.cell.value, expected);
+    assert.ok(matrix.hazardIndex.cell.value < matrix.hazardIndex.baseline.value);
+  }
+});
+
 for (const scenario of ['flush', 'carbon', 'ro']) {
   test(`${scenario} withholds every modeled claim under boil advisory`, () => {
     const matrix = scenarioMatrix(base({ lead: '30', pfoa: '8' }, 'boil'), scenario);

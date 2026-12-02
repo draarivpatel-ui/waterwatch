@@ -244,6 +244,9 @@ export function scenarioMatrix(sample, scenario) {
   } else if (!blocked && has(FILTER_IDS, scenario)) {
     const result = compareTreatment(normalized, SCENARIO_PARAMS.cost);
     filter = result.filters[FILTER_IDS[scenario]];
+    for (const key of Object.keys(filter.removal)) {
+      if (filter.values[key] !== null) modeled[key] = filter.values[key];
+    }
   }
   const rows = CHEMICALS.map(meta => {
     const value = normalized.values[meta.id];

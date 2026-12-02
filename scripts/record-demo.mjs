@@ -45,6 +45,7 @@ import { tmpdir, homedir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { resolveChromePath } from './chrome-path.mjs';
 
 const run = promisify(execFile);
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -338,7 +339,7 @@ async function capture() {
   const server = await servePort();
   const url = `http://127.0.0.1:${server.port}/`;
   const allowedOrigin = new URL(url).origin;
-  const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  const CHROME = resolveChromePath();
   const profile = join(work, 'chrome-profile');
   const framesDir = join(work, 'frames');
   mkdirSync(profile, { recursive: true });

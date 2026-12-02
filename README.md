@@ -36,8 +36,8 @@ these files locally to run without internet.
 npm test
 ```
 
-Node 18 or newer, no packages to install. The suite has 784 tests:
-diagnostic 52, engine 222, exports 57, hygiene 3, import 73, mixture-lab 187,
+Node 18 or newer, no packages to install. The suite has 785 tests:
+diagnostic 52, engine 222, exports 57, hygiene 3, import 73, mixture-lab 188,
 pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 338; page self-tests 32.
 
 ## What it does and does not claim
@@ -133,6 +133,10 @@ optional paired-draw provenance columns; `draw_type` is `first-draw`,
 - `scripts/sdg6-audit.mjs`: headless-Chrome audit of the SDG 6 lab: real
   pointer and keyboard input, `#ww=` reload-restore, and a routed JSON
   download.
+- `scripts/chrome-path.mjs`: browser executable resolution for the verification
+  harnesses. `WW_CHROME_PATH`, `CHROME_PATH`, or `CHROME_BIN` can point to a
+  Chrome or Chromium executable; otherwise standard macOS, Linux, and `PATH`
+  locations are tried.
 - `docs/REGULATORY.md`: the regulatory reference notes behind the benchmarks.
 
 ## Sources
