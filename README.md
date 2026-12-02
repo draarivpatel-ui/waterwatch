@@ -38,7 +38,7 @@ npm test
 
 Node 18 or newer, no packages to install. The suite has 785 tests:
 diagnostic 52, engine 222, exports 57, hygiene 3, import 73, mixture-lab 188,
-pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 338; page self-tests 32.
+pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 339; page self-tests 32.
 
 ## What it does and does not claim
 

@@ -278,19 +278,17 @@ for (const [scenario, filterIndex] of [['carbon', 0], ['ro', 1]]) {
   });
 }
 
-test('filter hazard indexes use treatment-modeled concentrations', () => {
-  const sample = base({ pfoa: '8', pfos: '6' });
+test('filter hazard indexes never invent coverage for mixture inputs', () => {
+  const sample = base({ pfoa: '8', pfos: '6', pfhxs: '6', pfna: '5' });
   const direct = screenSample(sample);
-  for (const [scenario, filterIndex] of [['carbon', 0], ['ro', 1]]) {
+  for (const scenario of ['carbon', 'ro']) {
     const matrix = scenarioMatrix(sample, scenario);
-    const engine = compareTreatment(sample, SCENARIO_PARAMS.cost).filters[filterIndex];
-    const expected = direct.mixture.terms.reduce((sum, term) => {
-      if (term.quotient === null) return sum;
-      if (!Object.hasOwn(engine.removal, term.id)) return sum + Number(term.quotient);
-      return sum + Number(engine.values[term.id]) / Number(term.denominator);
-    }, 0);
-    assert.equal(matrix.hazardIndex.cell.value, expected);
-    assert.ok(matrix.hazardIndex.cell.value < matrix.hazardIndex.baseline.value);
+    assert.equal(matrix.hazardIndex.baseline.value, direct.mixture.raw);
+    assert.equal(matrix.hazardIndex.cell.value, Number(direct.mixture.raw));
+    assert.equal(matrix.rows.find(row => row.id === 'pfoa').cell.kind, 'modeled');
+    assert.equal(matrix.rows.find(row => row.id === 'pfos').cell.kind, 'modeled');
+    assert.equal(matrix.rows.find(row => row.id === 'pfhxs').cell.kind, 'uncovered');
+    assert.equal(matrix.rows.find(row => row.id === 'pfna').cell.kind, 'uncovered');
   }
 });
 
