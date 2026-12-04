@@ -19,6 +19,13 @@ What you will see in one minute:
 3. **Jump to a lab.** Two cards under the scenarios open the SDG 6 clean-water
    equity lab and the Mixture and sensitivity lab.
 
+For a 30-second introduction, select **Run 30s Judge Demo** above the scenarios.
+The live proof card parses the Industrial corridor fixture and screens its first
+tap with the same exact-decimal engine as the report. It shows the computed
+individual exceedance count, exact PFAS mixture sum, unreported-field count and
+screening verdict without changing the selected scenario, inputs or exports.
+The proof is synthetic screening, never a compliance or potability determination.
+
 WaterWatch is built for a family holding a lab report and for a school checking
 its taps.
 

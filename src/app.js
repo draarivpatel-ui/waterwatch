@@ -190,6 +190,25 @@ function current() {
   return { sample: state.samples[state.active], screen: state.screens[state.active] };
 }
 
+function runJudgeDemo() {
+  const preset = PRESETS.find(item => item.id === 'well');
+  const [sample] = parseCsv(preset.csv);
+  const screen = screenSample(sample);
+  const summary = summarizeScenario({ samples: [sample], screens: [screen] });
+  const individual = screen.results.filter(result => result.limit !== null);
+  const above = individual.filter(result => result.status === 'above').length;
+  const reported = individual.filter(result => result.status !== 'missing').length;
+  const signal = classifyPfasMixture(screen.mixture);
+  $('judge-demo-proof').replaceChildren(
+    el('p', { class: 'judge-proof-verdict' }, [mark(summary.icon), el('strong', { text: summary.text })]),
+    el('ul', { class: 'judge-proof-results' }, [
+      el('li', { text: `${sample.tap}. ${above} individual readings above benchmark out of ${reported} reported with limits.` }),
+      el('li', { text: `Exact PFAS sum ${signal.raw ?? 'not reported'}; ${signal.text.enNoun}.` }),
+      el('li', { text: `${screen.unknowns.length} unreported fields. Synthetic screening only, not a potability or compliance determination.` }),
+    ]),
+  );
+}
+
 /* ---------- presets, import, and sample state ---------- */
 
 function renderPresets() {
@@ -1436,6 +1455,7 @@ function setupLab() {
 }
 
 function init() {
+  $('judge-demo-run').addEventListener('click', runJudgeDemo);
   renderPresets();
   renderSources();
   setupQuickEntry();

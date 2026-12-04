@@ -183,6 +183,71 @@ a:hover {
   border-bottom-color: var(--teal);
 }
 
+.judge-demo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.judge-problem {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+#judge-demo-run {
+  min-height: 44px;
+}
+
+.judge-proof-card {
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--paper-raised);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.judge-proof-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.judge-proof-card p {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+#judge-demo-proof {
+  margin-top: 0.4rem;
+}
+
+.judge-proof-card .judge-proof-verdict {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--ink);
+}
+
+.judge-proof-verdict .mark {
+  flex: none;
+}
+
+.judge-proof-results {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.judge-proof-results li + li {
+  margin-top: 0.25rem;
+}
+
 /* Scenario cards: one click loads a synthetic community data set */
 
 .strip-title {
@@ -2233,6 +2298,7 @@ input[type="text"].lab-link {
 
   .skip,
   .masthead,
+  .judge-demo,
   .strip-title,
   .preset-strip,
   .mobile-action,
@@ -2627,6 +2693,10 @@ input[type="text"].lab-link {
 
 /* Phones: tables restack into labeled rows, chart type scales up */
 @media (max-width: 40rem) {
+  .judge-demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   body {
     padding-inline: 1rem;
   }
