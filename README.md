@@ -71,9 +71,9 @@ these files locally to run without internet.
 npm test
 ```
 
-Node 18 or newer, no packages to install. The suite has 797 tests:
-diagnostic 52, engine 222, exports 57, hygiene 5, import 83, mixture-lab 188,
-pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 339; page self-tests 32.
+Node 18 or newer, no packages to install. The suite has 802 tests:
+diagnostic 52, engine 222, exports 57, hygiene 9, import 83, mixture-lab 188,
+pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19, social-card 1; lab modules 339; page self-tests 32.
 `node scripts/verify-test-counts.mjs` runs every suite and fails if this
 sentence drifts from the live counts.
 

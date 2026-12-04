@@ -18,6 +18,7 @@ const LABELS = new Map([
   ['SDG 6 equity', 'sdg6-equity.test.js'],
   ['script-safety', 'script-safety.test.js'],
   ['shortcuts', 'shortcuts.test.js'],
+  ['social-card', 'social-card.test.js'],
 ]);
 const TAP_COUNT_LABELS = ['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo'];
 
@@ -106,7 +107,7 @@ function runSuite(file) {
 
 async function main() {
   const readme = await readFile(join(ROOT, 'README.md'), 'utf8');
-  const readmeMatch = readme.match(/The suite has (\d+) tests:\s*diagnostic (\d+), engine (\d+), exports (\d+), hygiene (\d+), import (\d+), mixture-lab (\d+),\s*pfas-signal (\d+), SDG 6 equity (\d+), script-safety (\d+), shortcuts (\d+); lab modules (\d+); page self-tests (\d+)\./);
+  const readmeMatch = readme.match(/The suite has (\d+) tests:\s*diagnostic (\d+), engine (\d+), exports (\d+), hygiene (\d+), import (\d+), mixture-lab (\d+),\s*pfas-signal (\d+), SDG 6 equity (\d+), script-safety (\d+), shortcuts (\d+), social-card (\d+); lab modules (\d+); page self-tests (\d+)\./);
   if (!readmeMatch) {
     console.error('README test-count sentence is missing or not in the expected format.');
     process.exitCode = 1;

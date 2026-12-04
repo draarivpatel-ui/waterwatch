@@ -26,7 +26,7 @@ WaterWatch is plain HTML, CSS and JavaScript modules. The screening engine, the 
 
 Readings are held as exact decimals and compared with integer arithmetic, so a value equal to its benchmark reads "at" and never falls to the wrong side of a rounding step. The CSV parser is a state machine that fails closed and reports the row and field of every problem.
 
-The Node suite holds 797 tests, and a verifier script runs every suite and fails if the README's per-suite counts drift from the live counts. A headless Chrome smoke run adds 164 checks at 1440 by 900, 1280 by 800, 768 by 1024 and 390 by 844, including the quick entry, both lab cards and the printed page count in both languages. A second headless audit of the SDG 6 lab adds 56 checks.
+The Node suite holds 802 tests, and a verifier script runs every suite and fails if the README's per-suite counts drift from the live counts. A headless Chrome smoke run adds 164 checks at 1440 by 900, 1280 by 800, 768 by 1024 and 390 by 844, including the quick entry, both lab cards and the printed page count in both languages. A second headless audit of the SDG 6 lab adds 56 checks.
 
 According to the commit history, the screening workbench was first committed on 21 November 2026, the mixture and sensitivity lab on 22 November and the SDG 6 equity lab on 23 November. The quick entry, the lab cards and the CSV disclosure were added in December 2026.
 
@@ -39,7 +39,7 @@ According to the commit history, the screening workbench was first committed on 
 
 ## Accomplishments that we're proud of
 
-- 797 tests pass, and 32 self-tests rerun inside the page on demand.
+- 802 tests pass, and 32 self-tests rerun inside the page on demand.
 - Every export is tagged as synthetic or as unverified input.
 - The screen never rounds a reading before comparing it.
 - A visitor can go from an empty page to a screened sample by typing three numbers, without writing a line of CSV.
