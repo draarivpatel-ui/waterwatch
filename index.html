@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Screen single-tap drinking-water results against federal benchmarks, jump to the SDG 6 and mixture labs, and print a bilingual field audit sheet. Runs offline.">
 <title>WaterWatch</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
@@ -57,11 +58,22 @@
   </div>
 </header>
 
+<h2 class="strip-title" id="preset-h">Pick a scenario</h2>
 <div id="preset-strip" class="preset-strip" role="group" aria-label="Synthetic community scenarios"></div>
 
 <div id="mobile-action" class="mobile-action" hidden></div>
 
 <main id="main">
+  <nav class="lab-jumps" aria-label="Labs">
+    <a class="lab-jump" href="#sdg6">
+      <span class="lab-jump-title">SDG 6 clean-water equity lab</span>
+      <span class="lab-jump-note">Model a service ladder and plan low-cost interventions against a budget</span>
+    </a>
+    <a class="lab-jump" href="#lab">
+      <span class="lab-jump-title">Mixture and sensitivity lab</span>
+      <span class="lab-jump-note">Compare every scenario against each benchmark and run the in-page self-tests</span>
+    </a>
+  </nav>
   <div class="substrate">
     <aside id="sample" class="rail" aria-label="Sample entry">
       <section class="rail-block" aria-labelledby="taps-h">
@@ -72,15 +84,44 @@
 
       <section class="rail-block" aria-labelledby="source-h">
         <h2 id="source-h">Sample source</h2>
+        <form class="quick-entry" id="quick-entry" novalidate>
+          <fieldset class="quick-entry-set">
+            <legend class="field-label">Screen one sample</legend>
+            <div class="quick-grid">
+              <p class="quick-field">
+                <label for="quick-lead">Lead</label>
+                <input type="text" id="quick-lead" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="quick-lead-unit quick-hint">
+                <span class="quick-unit" id="quick-lead-unit">ppb</span>
+              </p>
+              <p class="quick-field">
+                <label for="quick-nitrate">Nitrate</label>
+                <input type="text" id="quick-nitrate" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="quick-nitrate-unit quick-hint">
+                <span class="quick-unit" id="quick-nitrate-unit">mg/L as N</span>
+              </p>
+              <p class="quick-field">
+                <label for="quick-pfoa">PFOA</label>
+                <input type="text" id="quick-pfoa" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="quick-pfoa-unit quick-hint">
+                <span class="quick-unit" id="quick-pfoa-unit">ppt</span>
+              </p>
+            </div>
+            <p class="hint quick-hint" id="quick-hint"></p>
+          </fieldset>
+          <button type="submit" id="quick-apply">Screen this sample</button>
+        </form>
+        <details class="csv-details" id="csv-details">
+          <summary>Edit or upload your own CSV</summary>
+          <div class="csv-details-body">
+            <label class="field-label" for="csv-input">CSV text</label>
+            <textarea id="csv-input" rows="7" spellcheck="false" autocomplete="off"></textarea>
+            <div class="rail-actions">
+              <button type="button" id="apply">Apply CSV</button>
+              <label class="file-label">Upload .csv
+                <input type="file" id="file-input" accept=".csv,text/csv">
+              </label>
+            </div>
+          </div>
+        </details>
         <p id="source-note" class="rail-note"></p>
-        <label class="field-label" for="csv-input">CSV text</label>
-        <textarea id="csv-input" rows="7" spellcheck="false" autocomplete="off"></textarea>
-        <div class="rail-actions">
-          <button type="button" id="apply">Apply CSV</button>
-          <label class="file-label">Upload .csv
-            <input type="file" id="file-input" accept=".csv,text/csv">
-          </label>
-        </div>
         <div id="import-errors" class="errors" role="alert" hidden></div>
       </section>
 

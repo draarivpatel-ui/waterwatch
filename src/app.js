@@ -4,6 +4,7 @@ import {
 import { PRESETS } from './presets.js';
 import { auditCsv, buildBundle } from './exports.js';
 import { parseCsv, decodeUpload } from './import.js';
+import { QUICK_ENTRY_FIELDS, quickEntryCsv } from './quick-entry.js';
 import { shortcutAction } from './shortcuts.js';
 import {
   WHO_GUIDELINES, whoStatus, diagnose, benchmarkRatio, summarizeScenario,
@@ -275,6 +276,46 @@ function showImportErrors(errors) {
   }
   box.append(list);
   setSourceNote('The last import failed. Results, models, and exports are cleared until a valid CSV is applied.');
+}
+
+function showQuickEntryErrors(errors) {
+  const box = $('import-errors');
+  box.replaceChildren();
+  box.hidden = false;
+  box.append(el('strong', {
+    text: `${errors.length} problem${errors.length === 1 ? '' : 's'} stopped the quick entry. Nothing was applied; correct the fields and screen the sample again.`,
+  }));
+  const list = el('ul');
+  for (const { message } of errors) list.append(el('li', { text: message }));
+  box.append(list);
+}
+
+function setupQuickEntry() {
+  const benchmarks = QUICK_ENTRY_FIELDS.map(field => `the ${field.label} ${field.kind} of ${field.limit} ${field.unit}`);
+  $('quick-hint').textContent = `Screened against ${benchmarks.slice(0, -1).join(', ')} and ${benchmarks.at(-1)}. Leave a field blank when it was not reported.`;
+  for (const field of QUICK_ENTRY_FIELDS) {
+    $(`quick-${field.id}`).addEventListener('input', () => $(`quick-${field.id}`).removeAttribute('aria-invalid'));
+  }
+  $('quick-entry').addEventListener('submit', event => {
+    event.preventDefault();
+    const values = Object.fromEntries(QUICK_ENTRY_FIELDS.map(field => [field.id, $(`quick-${field.id}`).value]));
+    const { csv, errors } = quickEntryCsv(values);
+    if (csv === null) {
+      let firstInvalid = null;
+      for (const { field } of errors) {
+        const bad = QUICK_ENTRY_FIELDS.find(item => item.column === field);
+        if (!bad) continue;
+        $(`quick-${bad.id}`).setAttribute('aria-invalid', 'true');
+        firstInvalid ??= $(`quick-${bad.id}`);
+      }
+      showQuickEntryErrors(errors);
+      firstInvalid?.focus();
+      return;
+    }
+    $('csv-input').value = csv;
+    $('csv-details').open = true;
+    applyText(csv, 'Quick entry. Three values typed in this page and screened as unverified input, not as a measurement from a real system. Every other reading, the advisory and the E. coli status are unreported.');
+  });
 }
 
 function markStale() {
@@ -1397,6 +1438,7 @@ function setupLab() {
 function init() {
   renderPresets();
   renderSources();
+  setupQuickEntry();
   setupLab();
 
   $('csv-input').addEventListener('input', markStale);

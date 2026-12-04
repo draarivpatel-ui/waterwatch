@@ -1,7 +1,37 @@
 # WaterWatch
 
+A water lab report is hard for a family or a school to act on. WaterWatch reads
+the results, marks every reading above the federal screening benchmarks and
+prints the next steps in English or Spanish.
+
+**Live demo:** [https://aariv.xyz/waterwatch/](https://aariv.xyz/waterwatch/)
+
+![WaterWatch first screen: four scenario cards, links to the SDG 6 and mixture labs, a three-field quick entry, and the screen report for a school tap whose first-draw lead reading is above the action level](docs/first-screen.png)
+
+What you will see in one minute:
+
+1. **Pick a scenario.** The School tap loads on start. Its first-draw lead
+   reading is 24.6 ppb against a 10 ppb action level, while the same fountain
+   after a flush reads 3.1 ppb.
+2. **Type three values.** The quick entry screens a lead, a nitrate and a PFOA
+   value and writes the CSV row for you. A field you leave blank stays blank in
+   the row. Your own CSV waits under **Edit or upload your own CSV**.
+3. **Jump to a lab.** Two cards under the scenarios open the SDG 6 clean-water
+   equity lab and the Mixture and sensitivity lab.
+
+WaterWatch is built for a family holding a lab report and for a school checking
+its taps.
+
+![The SDG 6 clean-water equity lab for the school tap, grading the 6.1.1, 6.3.2 and 6.4.2 indicators above the community intervention planner](docs/sdg6-indicators.png)
+
+Coding assistants helped write the code, tests and documentation under the
+author's direction. Every result on the page is computed by the deterministic
+screening engine in `src/engine.js`; the page runs no language model and makes
+no network call. The full disclosure is in `DEVPOST_SUBMISSION.md`.
+
 A fully offline field notebook that screens single-tap drinking-water lab results
-against federal screening benchmarks. It reads a strict CSV of measurements,
+against federal screening benchmarks. It reads a strict CSV of measurements or
+three values typed into its quick entry,
 shows which readings sit above their reference levels, compares the inorganic
 readings with WHO guideline values, points to likely contamination sources,
 models simple what-if scenarios, and prints a bilingual (English/Spanish)
@@ -16,8 +46,6 @@ interventions against a grant budget.
 Everything runs in the browser. There are no dependencies, no build step, and
 no network calls: the page's Content-Security-Policy forbids connections, and
 every computation happens in local JavaScript.
-
-**Live demo:** [https://aariv.xyz/waterwatch/](https://aariv.xyz/waterwatch/)
 
 ## Run it
 
@@ -36,9 +64,11 @@ these files locally to run without internet.
 npm test
 ```
 
-Node 18 or newer, no packages to install. The suite has 785 tests:
-diagnostic 52, engine 222, exports 57, hygiene 3, import 73, mixture-lab 188,
+Node 18 or newer, no packages to install. The suite has 797 tests:
+diagnostic 52, engine 222, exports 57, hygiene 5, import 83, mixture-lab 188,
 pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 339; page self-tests 32.
+`node scripts/verify-test-counts.mjs` runs every suite and fails if this
+sentence drifts from the live counts.
 
 ## What it does and does not claim
 
@@ -93,6 +123,12 @@ pfas-signal 7, SDG 6 equity 151, script-safety 13, shortcuts 19; lab modules 339
 fail closed on structural or field errors with row and field detail. Empty
 cells are unreported values; `ND` and `<` results must not be converted to zero.
 
+The quick entry at the top of the sample rail writes a row for you from three
+values: lead in ppb, nitrate in mg/L as N and PFOA in ppt. The row carries only
+the `tap` column and those three, so every other reading stays blank and is
+screened as unreported. A typed sample is tagged `unverified-input` in every
+export, the same as a pasted or uploaded CSV.
+
 Columns:
 
 ```
@@ -112,6 +148,7 @@ optional paired-draw provenance columns; `draw_type` is `first-draw`,
 - `index.html`, `styles.css`: the field-notebook surface and print sheet.
 - `src/engine.js`: benchmarks, normalization, screening, and the three models.
 - `src/import.js`: strict CSV tokenizer, decoder, and record normalizer.
+- `src/quick-entry.js`: the three-field quick entry that writes one CSV row.
 - `src/app.js`: UI state, rendering, exports, print sheet, keyboard shortcuts.
 - `src/shortcuts.js`: guarded `i`/`p` keyboard actions, off by default.
 - `src/presets.js`: the four synthetic preset CSVs.
@@ -128,8 +165,11 @@ optional paired-draw provenance columns; `draw_type` is `first-draw`,
 - `test/`: node:test suites for the parser, shortcuts, engine, exports,
   hygiene, the source diagnostic, and both lab modules.
 - `scripts/browser-smoke.mjs`: headless-Chrome smoke run that captures the
-  screenshots in scratch by default and refreshes the `docs/` images with
-  `--update-artifacts`.
+  screenshots in scratch by default and refreshes the `docs/` images
+  (`first-screen.png`, `desktop.png` and `advisory.png`) with
+  `--update-artifacts`. It also checks that the quick entry and both lab cards
+  fit the first screen at 1440x900, that a typed sample is screened, and that
+  each lab card reaches a visible lab.
 - `scripts/sdg6-audit.mjs`: headless-Chrome audit of the SDG 6 lab: real
   pointer and keyboard input, `#ww=` reload-restore, and a routed JSON
   download.
@@ -138,6 +178,12 @@ optional paired-draw provenance columns; `draw_type` is `first-draw`,
   Chrome or Chromium executable; otherwise standard macOS, Linux, and `PATH`
   locations are tried.
 - `docs/REGULATORY.md`: the regulatory reference notes behind the benchmarks.
+
+## Devpost submission
+
+The text for the Devpost submission form, with the verified figures behind each
+answer and the disclosure of how coding assistants were used, is in
+`DEVPOST_SUBMISSION.md`.
 
 ## Sources
 

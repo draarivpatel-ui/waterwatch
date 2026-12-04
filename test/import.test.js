@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CSV_HEADERS, CsvError, decodeUpload, parseCsv } from '../src/import.js';
+import { QUICK_ENTRY_FIELDS, QUICK_ENTRY_TAP, quickEntryCsv } from '../src/quick-entry.js';
+import { CHEMICALS, screenSample } from '../src/engine.js';
 
 const HEADER = CSV_HEADERS.join(',');
 const row = cells => cells.join(',');
@@ -407,4 +409,100 @@ test('an end-to-end utf-16le upload parses', () => {
   const [sample] = parseCsv(decodeUpload(buf));
   assert.equal(sample.advisory, 'boil');
   assert.equal(sample.values.lead, '12.5');
+});
+
+// ---- quick entry -------------------------------------------------------------------
+
+test('quick entry fields are published columns with engine benchmarks', () => {
+  assert.deepEqual(QUICK_ENTRY_FIELDS.map(field => [field.id, field.column]), [
+    ['lead', 'lead_ppb'],
+    ['nitrate', 'nitrate_mg_l_as_n'],
+    ['pfoa', 'pfoa_ppt'],
+  ]);
+  for (const field of QUICK_ENTRY_FIELDS) {
+    assert.ok(CSV_HEADERS.includes(field.column), `${field.column} is not a published column`);
+    const meta = CHEMICALS.find(item => item.id === field.id);
+    assert.equal(field.label, meta.label);
+    assert.equal(field.unit, meta.unit);
+    assert.equal(field.limit, meta.limit);
+    assert.equal(field.kind, meta.kind);
+  }
+  assert.deepEqual(QUICK_ENTRY_FIELDS.map(field => field.limit), ['10', '10', '4.0']);
+});
+
+test('quick entry writes one row that the parser accepts', () => {
+  const { csv, errors } = quickEntryCsv({ lead: ' 24.6 ', nitrate: '', pfoa: '3.9' });
+  assert.deepEqual(errors, []);
+  assert.equal(csv, 'tap,lead_ppb,nitrate_mg_l_as_n,pfoa_ppt\nQuick entry,24.6,,3.9');
+  const [sample] = parseCsv(csv);
+  assert.equal(sample.tap, QUICK_ENTRY_TAP);
+  assert.equal(sample.values.lead, '24.6');
+  assert.equal(sample.values.pfoa, '3.9');
+});
+
+test('quick entry leaves blank fields unreported', () => {
+  const [sample] = parseCsv(quickEntryCsv({ lead: '', nitrate: '2.1', pfoa: '' }).csv);
+  assert.equal(sample.values.nitrate, '2.1');
+  assert.equal(sample.values.lead, null);
+  assert.equal(sample.values.pfoa, null);
+  assert.equal(sample.advisory, 'unknown');
+  assert.equal(sample.ecoli, 'unknown');
+});
+
+test('quick entry screens against the same benchmarks as a pasted row', () => {
+  const [sample] = parseCsv(quickEntryCsv({ lead: '10', nitrate: '10.1', pfoa: '4.0' }).csv);
+  const status = Object.fromEntries(screenSample(sample).results.map(result => [result.id, result.status]));
+  assert.equal(status.lead, 'at');
+  assert.equal(status.nitrate, 'above');
+  assert.equal(status.pfoa, 'at');
+  assert.equal(status.copper, 'missing');
+});
+
+test('quick entry accepts a typed zero and the longest value the schema allows', () => {
+  const long = '123456789.123456789012';
+  const [sample] = parseCsv(quickEntryCsv({ lead: long, nitrate: '0', pfoa: '' }).csv);
+  assert.equal(sample.values.lead, long);
+  assert.equal(sample.values.nitrate, '0');
+});
+
+test('quick entry refuses values the parser would refuse', () => {
+  for (const bad of ['abc', '-5', '.5', '1,4', '1e3', '12.4.5', '1 234', 'ND', '<4']) {
+    const { csv, errors } = quickEntryCsv({ lead: bad, nitrate: '1', pfoa: '' });
+    assert.equal(csv, null, bad);
+    assert.deepEqual(errors.map(error => error.field), ['lead_ppb']);
+    assert.equal(errors[0].row, 2);
+    assert.match(errors[0].message, /unsigned value such as 12\.4/);
+  }
+});
+
+test('quick entry reports each invalid field by its column', () => {
+  const { csv, errors } = quickEntryCsv({ lead: 'x', nitrate: 'y', pfoa: 'z' });
+  assert.equal(csv, null);
+  assert.deepEqual(errors.map(error => error.field), ['lead_ppb', 'nitrate_mg_l_as_n', 'pfoa_ppt']);
+  assert.match(errors[1].message, /mg\/L as N for Nitrate/);
+  assert.match(errors[2].message, /ppt for PFOA/);
+});
+
+test('quick entry truncates a long invalid value in its message', () => {
+  const { errors } = quickEntryCsv({ lead: 'x'.repeat(100), nitrate: '', pfoa: '' });
+  assert.ok(errors[0].message.includes(`"${'x'.repeat(60)}..."`));
+});
+
+test('quick entry needs at least one value', () => {
+  const expected = [{ row: 2, field: null, message: 'Enter at least one value, or pick a scenario above.' }];
+  for (const input of [{}, { lead: '', nitrate: '  ', pfoa: '' }, undefined, null]) {
+    const { csv, errors } = quickEntryCsv(input);
+    assert.equal(csv, null);
+    assert.deepEqual(errors, expected);
+  }
+});
+
+test('a typed value can never add a column or a row to the quick entry CSV', () => {
+  const { csv } = quickEntryCsv({ lead: '1', nitrate: '2', pfoa: '3' });
+  const [header, row] = csv.split('\n');
+  assert.equal(csv.split('\n').length, 2);
+  assert.equal(header.split(',').length, 4);
+  assert.equal(row.split(',').length, 4);
+  assert.equal(quickEntryCsv({ lead: '1,boil,present', nitrate: '', pfoa: '' }).csv, null);
+  assert.equal(quickEntryCsv({ lead: 'a\nb', nitrate: '', pfoa: '' }).csv, null);
 });

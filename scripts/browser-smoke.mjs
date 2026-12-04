@@ -175,6 +175,8 @@ try {
     const box = await evaluate(`(() => {
       const el = document.querySelector(${JSON.stringify(selector)});
       if (!el) return null;
+      const closed = el.closest('details:not([open])');
+      if (closed) closed.open = true;
       el.scrollIntoView({ block: 'center', inline: 'center' });
       const r = el.getBoundingClientRect();
       const x = r.left + r.width / 2;
@@ -282,6 +284,82 @@ try {
     check('row headers use th scope=row', await evaluate(
       `document.querySelectorAll('#results-body th[scope="row"]').length === 10`));
     check('no horizontal overflow at 1280', await evaluate(`document.documentElement.scrollWidth <= 1280`));
+
+    // Quick entry and lab jump links on a 1440x900 first screen.
+    await cmd('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    const firstScreen = await evaluate(`(() => {
+      const bottom = selector => Math.round(document.querySelector(selector).getBoundingClientRect().bottom);
+      return {
+        jumps: bottom('.lab-jumps'),
+        apply: bottom('#quick-apply'),
+        scrollY: Math.round(window.scrollY),
+        width: document.documentElement.scrollWidth,
+      };
+    })()`);
+    check('quick entry and both lab cards fit the first screen at 1440x900',
+      firstScreen.scrollY === 0 && firstScreen.jumps <= 900 && firstScreen.apply <= 900 && firstScreen.width <= 1440,
+      `lab cards end at ${firstScreen.jumps}px, quick entry ends at ${firstScreen.apply}px, scrollWidth ${firstScreen.width}`);
+    const firstScreenShot = await cmd('Page.captureScreenshot', { format: 'png' });
+    const firstScreenPng = Buffer.from(firstScreenShot.data, 'base64');
+    await writeFile(artifactPath('first-screen.png'), firstScreenPng);
+    const fs1 = pngSize(firstScreenPng);
+    check('first screen screenshot 1440x900', fs1.width === 1440 && fs1.height === 900, `${fs1.width}x${fs1.height}`);
+    await cmd('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    check('quick entry fields show units and engine benchmarks', await evaluate(`(() => {
+      const units = ['quick-lead-unit', 'quick-nitrate-unit', 'quick-pfoa-unit'].map(id => document.getElementById(id).textContent).join('|');
+      const hint = document.querySelector('#quick-hint').textContent;
+      return units === 'ppb|mg/L as N|ppt' && hint.includes('Lead action level of 10 ppb') &&
+        hint.includes('Nitrate MCL of 10 mg/L as N') && hint.includes('PFOA MCL of 4.0 ppt');
+    })()`));
+    await click('#quick-lead');
+    await key('1', '1');
+    await key('5', '5');
+    await click('#quick-nitrate');
+    for (const character of ['1', '2']) await key(character, character);
+    await cmd('Input.insertText', { text: '.' });
+    await key('5', '5');
+    await click('#quick-apply');
+    check('quick entry applies one typed sample', await waitFor(
+      `document.querySelector('#results-caption').textContent.includes('Quick entry') && document.querySelectorAll('#tap-list li').length === 1`));
+    check('quick entry screens typed values and marks the rest unreported', await evaluate(`(() => {
+      const finding = name => [...document.querySelectorAll('#results-body tr')]
+        .find(tr => tr.querySelector('th')?.textContent.trim() === name)?.querySelector('td:last-child').textContent.trim();
+      return finding('Lead').startsWith('Above') && finding('Nitrate').startsWith('Above') && finding('Copper').includes('Not reported');
+    })()`));
+    const quickCsv = await evaluate(
+      `({ open: document.querySelector('#csv-details').open, text: document.querySelector('#csv-input').value })`);
+    check('quick entry writes its row into the CSV editor and opens it',
+      quickCsv.open && quickCsv.text === 'tap,lead_ppb,nitrate_mg_l_as_n,pfoa_ppt\nQuick entry,15,12.5,', JSON.stringify(quickCsv));
+    check('quick entry is screened as unverified input', await evaluate(
+      `document.querySelector('#source-note').textContent.includes('unverified input')`));
+    await evaluate(`(() => {
+      const field = document.querySelector('#quick-nitrate');
+      field.value = 'abc';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await click('#quick-apply');
+    check('quick entry refuses a value that is not a decimal', await evaluate(
+      `!document.querySelector('#import-errors').hidden && document.querySelector('#import-errors').textContent.includes('not a decimal value in mg/L as N for Nitrate') && document.querySelector('#quick-nitrate').getAttribute('aria-invalid') === 'true' && document.activeElement.id === 'quick-nitrate'`));
+    await evaluate(`(() => {
+      for (const id of ['quick-lead', 'quick-nitrate', 'quick-pfoa']) {
+        const field = document.getElementById(id);
+        field.value = '';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return true;
+    })()`);
+    const jumpTargets = [];
+    for (const id of ['sdg6', 'lab']) {
+      await click(`.lab-jump[href="#${id}"]`);
+      await sleep(250);
+      jumpTargets.push(await evaluate(`(() => {
+        const section = document.getElementById(${JSON.stringify(id)});
+        return !section.hidden && section.getBoundingClientRect().top < 60;
+      })()`));
+      await evaluate(`window.scrollTo(0, 0)`);
+    }
+    check('lab jump links reach visible labs', jumpTargets.every(Boolean), jumpTargets.join(','));
 
     // Preset switch via a real pointer click.
     const stormIndex = await evaluate(`[...document.querySelectorAll('#preset-strip button')].findIndex(b => b.textContent.includes('storm'))`);

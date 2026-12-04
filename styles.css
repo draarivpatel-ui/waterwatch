@@ -185,11 +185,16 @@ a:hover {
 
 /* Scenario cards: one click loads a synthetic community data set */
 
+.strip-title {
+  font-size: 1.05rem;
+  margin: 0.9rem 0 0;
+}
+
 .preset-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.6rem;
-  padding: 0.9rem 0 1rem;
+  padding: 0.5rem 0 1rem;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -256,6 +261,47 @@ a:hover {
 .scenario.tone-pending .mark,
 .scenario.tone-pending .scenario-status {
   color: var(--ink-faint);
+}
+
+/* Lab jump links: both labs sit far down the page, so the top of the page links to them */
+
+.lab-jumps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+}
+
+.lab-jump {
+  display: block;
+  padding: 0.6rem 0.85rem 0.65rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lab-jump:hover {
+  border-color: var(--teal);
+  color: var(--ink);
+  background: var(--teal-wash);
+}
+
+.lab-jump-title {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lab-jump-note {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
 }
 
 /* Substrate: left rail + main panel */
@@ -451,6 +497,95 @@ button.secondary:hover {
 .file-label:focus-within {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* The CSV editor waits under a disclosure, so the scenario cards and the report lead */
+
+.csv-details {
+  margin-bottom: 0.75rem;
+}
+
+.csv-details summary {
+  display: list-item;
+  list-style-position: inside;
+  width: fit-content;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.csv-details summary:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: var(--teal-wash);
+}
+
+.csv-details summary::marker {
+  font-size: 0.75em;
+}
+
+.csv-details-body {
+  padding-top: 0.75rem;
+}
+
+/* Quick entry: three typed values become one screened CSV row */
+
+.quick-entry {
+  margin-bottom: 0.75rem;
+}
+
+.quick-entry-set {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  min-inline-size: 0;
+}
+
+.quick-entry-set legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.quick-field {
+  margin: 0;
+  min-width: 0;
+}
+
+.quick-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+}
+
+.quick-field input {
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+}
+
+.quick-field input[aria-invalid="true"] {
+  border-color: var(--rust);
+}
+
+.quick-unit {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-top: 0.15rem;
+}
+
+.quick-hint {
+  margin: 0.5rem 0 0;
 }
 
 /* Errors */
@@ -2098,6 +2233,7 @@ input[type="text"].lab-link {
 
   .skip,
   .masthead,
+  .strip-title,
   .preset-strip,
   .mobile-action,
   main,
@@ -2427,7 +2563,7 @@ input[type="text"].lab-link {
   .preset-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    padding: 0.75rem 0 0.85rem;
+    padding: 0.5rem 0 0.85rem;
   }
 
   .readout {
@@ -2497,6 +2633,12 @@ input[type="text"].lab-link {
 
   .masthead h1 {
     font-size: 2rem;
+  }
+
+  .lab-jumps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
   }
 
   .rail textarea {
