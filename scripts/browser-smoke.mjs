@@ -305,6 +305,20 @@ try {
     const fs1 = pngSize(firstScreenPng);
     check('first screen screenshot 1440x900', fs1.width === 1440 && fs1.height === 900, `${fs1.width}x${fs1.height}`);
     await cmd('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    const beforeDemo = await evaluate(`({ csv: document.querySelector('#csv-input').value, report: document.querySelector('#report').textContent })`);
+    await click('#judge-demo-run');
+    check('judge demo renders live mixture proof without replacing the report', await evaluate(`(() => {
+      const proof = document.querySelector('#judge-demo-proof');
+      return proof.getAttribute('aria-live') === 'polite'
+        && proof.textContent.includes('Exact PFAS sum 1.27')
+        && proof.textContent.includes('0 individual readings above benchmark')
+        && document.querySelector('#csv-input').value === ${JSON.stringify(beforeDemo.csv)}
+        && document.querySelector('#report').textContent === ${JSON.stringify(beforeDemo.report)};
+    })()`));
+    await click('#judge-demo-run');
+    check('repeated judge demo replaces rather than duplicates its proof', await evaluate(
+      `document.querySelectorAll('#judge-demo-proof li').length === 3`));
+
     check('quick entry fields show units and engine benchmarks', await evaluate(`(() => {
       const units = ['quick-lead-unit', 'quick-nitrate-unit', 'quick-pfoa-unit'].map(id => document.getElementById(id).textContent).join('|');
       const hint = document.querySelector('#quick-hint').textContent;
@@ -793,6 +807,20 @@ Crowded flushed,boil,present,12,20,crowded,flushed`;
       return charts.includes('IP = 1') && charts.includes('n/d') && !charts.includes('HI = 1') && !charts.includes('n/r') && !lab.includes('n/r');
     })()`));
     await click('#lab-lang-en');
+
+    for (const width of [320, 390]) {
+      await cmd('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+      for (let preset = 1; preset <= 4; preset += 1) {
+        await click(`#preset-strip button:nth-of-type(${preset})`);
+        await click('#judge-demo-run');
+        check(`${width}px: preset ${preset} and judge proof stay inside the viewport`, await evaluate(
+          `document.documentElement.clientWidth === ${width} && document.documentElement.scrollWidth <= ${width}`));
+      }
+      await setCsv(stressCsv);
+      await click('#apply');
+      check(`${width}px: long sample names and decimals stay inside the viewport`, await evaluate(
+        `document.querySelector('#results-caption').textContent.includes('${'A'.repeat(100)}') && document.documentElement.scrollWidth <= ${width}`));
+    }
 
     check('zero console errors', consoleErrors.length === 0, consoleErrors.join(' | '));
     check('zero page errors', pageErrors.length === 0, pageErrors.join(' | '));

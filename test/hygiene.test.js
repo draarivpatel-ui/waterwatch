@@ -34,6 +34,50 @@ test('styles do not force animated scrolling', () => {
     /scroll-behavior\s*:\s*smooth/i);
 });
 
+test('document CSP is meta-compatible and the favicon makes no network request', () => {
+  const page = text.find(([name]) => name === 'index.html')[1];
+  const policy = page.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1];
+  assert.ok(policy);
+  for (const directive of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'"]) {
+    assert.ok(policy.includes(directive), directive);
+  }
+  assert.doesNotMatch(policy, /frame-ancestors|unsafe-inline|unsafe-eval/i);
+  const icon = page.match(/<link\b[^>]*\brel="icon"[^>]*>/i)?.[0] ?? '';
+  assert.match(icon, /\bhref="data:[^"]*"/);
+  assert.doesNotMatch(page, /(?:src|href)\s*=\s*["'](?:https?:)?\/\//i);
+});
+
+test('judge demo is a non-submit button connected to a polite proof region', () => {
+  const page = text.find(([name]) => name === 'index.html')[1];
+  const button = page.match(/<button\b[^>]*\bid="judge-demo-run"[^>]*>/)?.[0] ?? '';
+  const proof = page.match(/<div\b[^>]*\bid="judge-demo-proof"[^>]*>/)?.[0] ?? '';
+  assert.match(button, /\btype="button"/);
+  assert.match(button, /\baria-controls="judge-demo-proof"/);
+  assert.match(proof, /\brole="status"/);
+  assert.match(proof, /\baria-live="polite"/);
+  assert.match(proof, /\baria-atomic="true"/);
+});
+
+test('dynamic app content is rendered without markup injection sinks', () => {
+  for (const [name, code] of text.filter(([name]) => name.startsWith('src/'))) {
+    assert.doesNotMatch(code, /\.innerHTML\b|\.outerHTML\b|insertAdjacentHTML|document\.write\b/, name);
+  }
+});
+
+test('narrow layouts keep shrinkable grid tracks, inputs and scrollable tables', () => {
+  const css = text.find(([name]) => name === 'styles.css')[1];
+  for (const selector of ['judge-demo', 'preset-strip', 'quick-grid', 'lab-jumps', 'readout']) {
+    const rule = css.match(new RegExp(`\\.${selector}\\s*\\{([^}]+)\\}`))?.[1] ?? '';
+    assert.match(rule, /grid-template-columns:\s*repeat\(\d+,\s*minmax\(0,\s*1fr\)\)/, selector);
+  }
+  assert.match(css, /\.quick-field input\s*\{[^}]*min-width:\s*0/);
+  assert.match(css, /\.substrate > \*\s*\{[^}]*min-width:\s*0/);
+  assert.match(css, /\.table-wrap\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.lab-table-wrap\s*\{[^}]*overflow-x:\s*auto/);
+  const mobile = css.slice(css.indexOf('@media (max-width: 40rem)', css.indexOf('/* Phones:')));
+  assert.match(mobile, /\.judge-demo\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+});
+
 test('the page leads with scenario picks and lab links, not a raw CSV box', () => {
   const page = text.find(([name]) => name === 'index.html')[1];
   const smoke = text.find(([name]) => name === 'scripts/browser-smoke.mjs')[1];
